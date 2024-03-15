@@ -60,10 +60,10 @@ bash@bash:~$ ./execv
 ```
 O `char *cmd[]` armazena o comando que será passado para o cat, nesse caso o `cat /etc/issue` 
 
-O `execv` substitui o processo atual pelo informado no primeiro argumento (`/bin/cat`) e executa a instrução informada no segundo argumento.
+O `execv` substitui o código do processo atual pelo informado no primeiro argumento (`/bin/cat`) e executa a instrução informada no segundo argumento.
 
 > [!NOTE]
-> Por **SUBSTITUIR** o processo atual por outro, o último `printf` não é executado.
+> Por **SUBSTITUIR** o código atual por outro, o último `printf` não é executado.
 
 ## system.c
 _Chamar_ o cat e ler o conteúdo de /etc/issue
@@ -92,12 +92,12 @@ bash@bash:~$ gcc system.c -o system
 bash@bash:~$ ./system
 ```
 
-Diferente do `execv` , o `system` não *substitui* o processo atual por um novo.
+Diferente do `execv` , o `system` não *substitui* o código atual por um novo.
 
 Ao invés disso, ele *chama* o programa passado por parâmetro, sem substituir o atual.
 
 > [!NOTE]
-> Por **NÃO SUBSTITUIR** o processo atual, o último `printf` é executado.
+> Por **NÃO SUBSTITUIR** o código atual, o último `printf` é executado.
 
 ## fork_simples.c
 Cria um processo filho e o espera finalizar
