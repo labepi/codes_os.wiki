@@ -1,8 +1,8 @@
 # Manipulação de Processos
 
-Os códigos descritos aqui são referentes à sessão de manipulação de processos.
+Os códigos descritos nesse tópico são referentes à seção de manipulação de processos.
 
-Podem ser encontrados tanto aqui quanto [aqui](https://github.com/labepi/codes_os/tree/main/processos).
+Podem ser encontrados tanto aqui quanto nesse [link](https://github.com/labepi/codes_os/tree/main/processos).
 
 ## meupid.c
 Visualizar o **pid**, **ppid** e **grpid** do processo
@@ -21,8 +21,8 @@ int main(int argc, const char *argv[])
 ```
 Compilar e Executar:
 ```bash
-bash@bash:~$ gcc meupid.c -o meupid
-bash@bash:~$ ./meupid
+gcc meupid.c -o meupid
+./meupid
 ```
 
 Nesse código, as funções getpid(), getppid(), getpgrp() servem, respectivamente, para:
@@ -31,8 +31,17 @@ Nesse código, as funções getpid(), getppid(), getpgrp() servem, respectivamen
 - Mostrar o pid do processo *pai*;
 - Mostrar o id do grupo do processo.
 
+Exemplo de saída:
+```bash
+Eu sou o processo 29176, meu pai é o processo 28754, e o grupo é o 29176
+```
+
+Nessa saída o processo sinaliza que seu PID é `29176`, quem o criou foi o processo `28754`, que correspondia ao terminal que foi executado o programa, e o grupo que ele se encontra é o `29176`.
+
+
 ## execv.c
-_Executar_ o cat e ler o conteudo de /etc/issue
+_Executar_ o cat e ler o conteúdo de /etc/issue
+
 Código:
 ```c
 #include <stdio.h>
@@ -55,15 +64,23 @@ int main(int argc, const char *argv[])
 ```
 Compilar e Executar:
 ```bash
-bash@bash:~$ gcc execv.c -o execv
-bash@bash:~$ ./execv
+gcc execv.c -o execv
+./execv
 ```
 O `char *cmd[]` armazena o comando que será passado para o cat, nesse caso o `cat /etc/issue` 
 
 O `execv` substitui o código do processo atual pelo informado no primeiro argumento (`/bin/cat`) e executa a instrução informada no segundo argumento.
 
+Exemplo de saída:
+```bash
+Vou chamar o programa cat para ler o conteudo de /etc/issue
+EndeavourOS Linux \r (\l)
+```
+
+Note que na primeira linha corresponde ao primeiro print do programa, já na segunda linha é o resultado da chamada da função que foi feita, onde o conteúdo lido pelo `cat`foi "EndeavourOS Linux \r (\l)", o sistema operacional usado na máquina que o processo foi executado.
+
 > [!NOTE]
-> Por **SUBSTITUIR** o código atual por outro, o último `printf` não é executado.
+> Como a função `execv` **SUBSTITUI** o código atual por outro, o último `printf` não é executado.
 
 ## system.c
 _Chamar_ o cat e ler o conteúdo de /etc/issue
@@ -88,16 +105,26 @@ int main()
 
 Compilar e Executar:
 ```bash
-bash@bash:~$ gcc system.c -o system
-bash@bash:~$ ./system
+gcc system.c -o system
+./system
 ```
 
 Diferente do `execv` , o `system` não *substitui* o código atual por um novo.
 
 Ao invés disso, ele *chama* o programa passado por parâmetro, sem substituir o atual.
 
+Exemplo de saída:
+```bash
+Vou chamar o programa cat para ler o conteudo de /etc/issue
+EndeavourOS Linux \r (\l)
+
+Esta mensagem sera impressa
+```
+
+Note que as duas primeiras linhas da saída gerada por esse programa são exatamente iguais a saída do programa anterior, porque ambos estão chamando o `cat` para ler o mesmo arquivo, mas nesse caso o último print também foi executado, porque o `system` não substitui o código atual do processo pelo do `cat`.
+
 > [!NOTE]
-> Por **NÃO SUBSTITUIR** o código atual, o último `printf` é executado.
+> Como a função `system` **NÃO SUBSTITUI** o código atual, o último `printf` é executado.
 
 ## fork_simples.c
 Cria um processo filho e o espera finalizar
@@ -131,24 +158,34 @@ int main(int argc, const char *argv[])
 ```
 Compilar e Executar:
 ```bash
-bash@bash:~$ gcc fork_simples.c -o fork_simples
-bash@bash:~$ ./fork_simples
+gcc fork_simples.c -o fork_simples
+./fork_simples
 ```
 
 Nesse programa, o `fork()` é responsável por criar um processo filho.
 
 Caso seja criado com sucesso, a função retorna 0.
 
-Após a chamada do `fork()`, o programa é “dividido em dois”.
+Após a chamada do `fork()`, o processo é “dividido em dois”.
 
 - Processo 1 (Pai)
-    - A variável `id` NÃO é 0, vai ser o id do processo filho criado;
-    - Programa entra no primeiro `if`;
-    - Espera (com `wait(0)`) o processo filho acabar.
+    - A variável `id` NÃO possui o valor 0, pois vai receber o id do processo filho criado;
+    - Sendo assim, o programa entra no primeiro `if`;
+    - Então o processo pai espera o processo filho acabar (sinalizado pela função `wait(0)`) .
 - Processo 2 (Filho)
-    - A variável `id` É 0, indicando que é o filho;
-    - Programa entra no segundo `if`;
-    - Espera (com `sleep(10)`) 10 segundos antes de finalizar.
+    - A variável `id` possui o valor 0, indicando que é o filho;
+    - Sendo assim, o programa entra no `else`;
+    - Então, espera 10 segundos antes de finalizar (`sleep(10)`).
+
+Exemplo de saída:
+```bash
+Sou o pai esperando pelo filho 23074
+Sou o filho 23074, esperarei 10 segundos
+Ja esperei, terminando...
+Meu filho acabou, terminando
+```
+
+Na primeira linha temos o primeiro print que está dentro do `if`, ele está esperando pelo seu filho cujo o PID é `23074`, então na segunda linha se encontra o primeiro print do processo filho, o que está no else, onde ele diz seu PID, e após 10 segundos ele executa o segundo print, sinalizando que terminou, já na última linha o processo pai fala que está finalizando pois o seu filho também finalizou.
 
 ## fork_loop.c
 Cria um processo e deixa ele executando indefinidamente
@@ -186,24 +223,36 @@ int main(int argc, const char *argv[])
 ```
 Compilar e Executar:
 ```bash
-bash@bash:~$ gcc fork_loop.c -o fork_loop
-bash@bash:~$ ./fork_loop
+gcc fork_loop.c -o fork_loop
+./fork_loop
 ```
 
 A função `fork()` cria um novo processo filho.
 
 Caso seja criado com sucesso, ela retorna 0.
 
-Como no fork_simples, após isso o programa é "dividido em dois".
+Como no fork_simples, após isso o processo é "dividido em dois".
 
 - Processo 1 (Pai):
-    - Não tem o `pid` 0, entra no else;
-    - Espera 5 segundos (`sleep(5)`) e então finaliza;
-    - Nesse caso, o processo pai não é obrigado a esperar que o filho acabe por não ter nenhum `wait()`.
+    - O valor do `pid` não é 0, entra no else;
+    - Então, espera 5 segundos e então finaliza (`sleep(5)`);
+    - Nesse caso, o processo pai não é obrigado a esperar que o filho termine sua execução por não ter nenhum `wait()`.
 - Processo 2 (Filho):
-    - Tem o `pid` 1, entra no if;
+    - O valor do `pid` é 0, entra no if;
     - Após os prints, entra em um loop infinito causado pelo `for(;;)`.
+    - Sendo assim, o processo ficará rodando até que alguém o interrompa.
+
+Exemplo de saída:
+```bash
+Meu numero de processo é 23673. Vou criar um processo filho.
+                Processo filho criado com PID 23674
+                Vou ficar executando indefinidamente
+O processo pai termina e deixa filho orfao
+Veja se o processo filho continua rodando com o comando ps
+```
+
+Na primeira linha tem o primeiro print do programa falando que um processo com PID `23673` vai criar um processo filho. A segunda e terceira linha corresponde aos prints da execução do que se encontra dentro do `if`, já na linha 4 o print que está no else, que seria o processo pai, indica que ele finalizou e o processo que está em loop infinito ficou órfão, então na última linha ele fala para usar o comando `ps` para verificar, se usa `ps pid_processo`, para esse exemplo de saída seria `ps 23674`.
 
 Após isso, o processo filho ficará rodando indeterminadamente em background até que seja interrompido pelo usuário.
 > [!TIP]
-> Para  matar o processo órfão, utilize o comando `kill -9 PID`
+> Para  matar o processo órfão, utilize o comando `kill -9 pid_processo_filho`, para esse exemplo de saída seria `kill -9 23674`
