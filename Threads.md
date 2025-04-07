@@ -20,6 +20,7 @@ void* funcao_thread(void* arg)
     printf("\tNova thread criada com PID %d e TID %d\n", 
             getpid(), gettid());
     sleep(50);
+    printf("Thread com o ID %d finalizada.\n", gettid());
     return NULL;
 }
 
@@ -57,9 +58,19 @@ Cada uma das threads vai imprimir no terminal o ``PID`` do processo e o ``TID``,
 
 É importante notar que nesse exemplo, o programa vai esperar apenas **20 segundos**, por conta do ``sleep(20)`` que está depois das duas ``pthread_create`` que se encontram no main.
 
-Isso significa que as threads não terão tempo de serem concluídas, pois após 20 segundos o programa acaba e as threads são encerradas. O ``main`` não vai esperar as threads finalizarem ao menos que isso seja indicado. Para isso, assim como no ``fork`` tínhamos o ``wait(0)``, para threads temos o ``pthread_join``, assim o main só irá finalizar quando todas as threads forem finalizadas. 
+Exemplo de saída:
+```bash
+Processo pesado PID 28910
+        Nova thread criada com PID 28910 e TID 28911
+        Nova thread criada com PID 28910 e TID 28912
+Main finalizando
+```
 
+Isso significa que as threads não terão tempo de serem concluídas, pois após 20 segundos o programa acaba e as threads são encerradas, isso pode ser notado no exemplo de saída, o segundo print que está presente na função das threads não foi executado. Pois o ``main`` não vai esperar as threads finalizarem ao menos que isso seja indicado. Para isso, assim como no ``fork`` tínhamos o ``wait(0)``, para threads temos o ``pthread_join``, assim o main só irá finalizar quando todas as threads forem finalizadas. 
+
+## pthread_join.c
 Código modificado com o ``pthread_join``:
+
 ```c
 #define _GNU_SOURCE
 #include <unistd.h>
@@ -88,17 +99,22 @@ int main()
 
     //printf("Identificador da thread %lu\n",thread1);
     //printf("Identificador da thread %lu\n",thread2);
+    
+    sleep(20);
 
+    printf("Main esperando as threads finalizarem\n");
+
+    // aguardando as threads finalizarem
     pthread_join(thread1, NULL);
     pthread_join(thread2, NULL);
 
-    // sleep(20);
-    
     printf("Main finalizando\n");
+
 
     return 0;
 }
 ```
+
 Compilar e Executar:
 ```bash
 gcc -pthread exemplo_thread.c -o exemplo_thread
@@ -110,6 +126,7 @@ Exemplo de saída:
 Processo pesado PID 7167
         Nova thread criada com PID 7167 e TID 7168
         Nova thread criada com PID 7167 e TID 7169
+Main esperando as threads finalizarem
 Thread com o ID 7169 finalizada.
 Thread com o ID 7168 finalizada.
 Main finalizando
